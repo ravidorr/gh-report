@@ -2,6 +2,12 @@
 
 All notable changes are documented here. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.4.2] - 2026-12-04
+
+### Security
+
+- Close two Dependabot alerts on `minimatch` (a high-severity quadratic compile time and a medium-severity `escape()` mismatch), both in dev tooling with nothing in the deployed page. The `minimatch` override is removed: ESLint and typescript-eslint now accept the patched release, so the lockfile resolves 11.0.10 without it. The `re2js` and `katex` overrides stay.
+
 ## [0.4.1] - 2026-11-24
 
 ### Changed
