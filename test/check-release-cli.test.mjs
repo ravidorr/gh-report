@@ -35,11 +35,21 @@ function writeReleaseFixture(root, { version, changelog, releaseNotes }) {
   writeFileSync(join(root, 'release-notes.md'), releaseNotes);
 }
 
+// Git hooks export GIT_DIR and related variables (always in a linked worktree). Without removing them, the git
+// commands in these tests would act on the repository running the hook instead of the temporary one.
+function isolatedEnvironment(values = {}) {
+  const environment = Object.fromEntries(
+    Object.entries(process.env).filter(([name]) => !name.startsWith('GIT_'))
+  );
+
+  return { ...environment, ...values };
+}
+
 function runCheckReleaseCli(root, cliArgs, options = {}) {
   try {
     execFileSync(process.execPath, [options.script ?? scriptPath, ...cliArgs], {
       cwd: root,
-      env: { ...process.env, ...options.env },
+      env: isolatedEnvironment(options.env),
       encoding: 'utf8',
       stdio: ['ignore', 'pipe', 'pipe']
     });
@@ -156,7 +166,7 @@ function git(root, ...gitArgs) {
   execFileSync(
     'git',
     ['-c', 'user.name=test', '-c', 'user.email=test@example.com', ...gitArgs],
-    { cwd: root, stdio: 'ignore' }
+    { cwd: root, stdio: 'ignore', env: isolatedEnvironment() }
   );
 }
 
